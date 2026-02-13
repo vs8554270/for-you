@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Love Letter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fdd4d4; /* Light purple background from image */
+            --env-main: #ff8a8a; /* Lighter side triangles */
+            --env-dark: #e55e5e; /* Darker top/bottom triangles */
+            --letter-bg: #ffffff;
+            --text-color: #444;
+            --heart-color: #ff4d6d;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+            margin: 0;
+            font-family: sans-serif;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 245px;
+            background-color: var(--env-main);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Bottom Triangle */
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 130px solid var(--env-dark);
+            z-index: 10;
+        }
+
+        /* Side Triangles */
+        .envelope-wrapper::after, .envelope-wrapper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 8;
+        }
+        /* Left side */
+        .envelope-wrapper::after { 
+            left: 0; 
+            border-top: 100px solid transparent;
+            border-bottom: 150px solid transparent;
+            border-left: 168px solid var(--env-main); 
+        }
+        /* Right side */
+        .envelope-wrapper::before { 
+            right: 0; 
+            border-top: 100px solid transparent;
+            border-bottom: 150px solid transparent;
+            border-right: 168px solid var(--env-main); 
+        }
+
+        /* Top Flap Triangle */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 120px solid var(--env-dark);
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out;
+            z-index: 11;
+        }
+
+        /* --- Letter Logic --- */
+        .letter {
+            position: absolute;
+            left: 10px;
+            bottom: 5px;
+            width: 280px;
+            height: 240px;
+            background: var(--letter-bg);
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            border-radius: 5px;
+            z-index: 5;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .letter .text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 15px;
+            color: var(--text-color);
+            line-height: 1.4;
+        }
+
+        /* Open State */
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 4; /* Behind the letter when open */
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(-130px) scale(1.1);
+            z-index: 20;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        /* --- Bursting Hearts --- */
+        .burst-heart {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: var(--heart-color);
+            transform: rotate(-45deg);
+            pointer-events: none;
+            z-index: 30;
+            animation: burst 1.5s ease-out forwards;
+        }
+        .burst-heart::before, .burst-heart::after {
+            content: ""; position: absolute; width: 15px; height: 15px; background: var(--heart-color); border-radius: 50%;
+        }
+        .burst-heart::before { top: -8px; left: 0; }
+        .burst-heart::after { left: 8px; top: 0; }
+
+        @keyframes burst {
+            0% { transform: translate(0, 0) rotate(-45deg) scale(0); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) rotate(45deg) scale(1.2); opacity: 0; }
+        }
+
+        /* --- Buttons --- */
+        .buttons { margin-top: 60px; z-index: 100; position: relative;}
+        button {
+            padding: 12px 30px; margin: 0 10px; border: none; border-radius: 25px;
+            cursor: pointer; font-weight: bold; background: #fff; color: #e55e5e;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s;
+        }
+        button:hover { background: #e55e5e; color: white; transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="flap"></div>
+            <div class="pocket"></div>
+            <div class="letter" id="letter">
+                <div class="text">
+                    <strong>Oyee..<br> (ne parcel ... air tight pack..) </strong>
+                    <p>There r no words that can fully express the depth of my love for you. Each day spent with you feels like a beautiful dream. On this spl day, I just want to remind you that u mean the 🌎 to me. You're the love of my life n I'll love u for all eternity.<br>💋😘 <br> HAPPY VALENTINE'S MY LOVE❤️</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button onclick="openLetter()">Open</button>
+        <button onclick="closeLetter()">Close</button>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+
+        function openLetter() {
+            if (!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                for (let i = 0; i < 25; i++) {
+                    setTimeout(createBurst, i * 40);
+                }
+            }
+        }
+
+        function closeLetter() {
+            envelope.classList.remove('open');
+        }
+
+        function createBurst() {
+            const heart = document.createElement('div');
+            heart.classList.add('burst-heart');
+            
+            const x = (Math.random() - 0.5) * 500;
+            const y = (Math.random() - 0.8) * 500;
+            heart.style.setProperty('--x', `${x}px`);
+            heart.style.setProperty('--y', `${y}px`);
+            
+            heart.style.left = "50%";
+            heart.style.top = "50%";
+
+            document.querySelector('.container').appendChild(heart);
+            setTimeout(() => heart.remove(), 1500);
+        }
+    </script>
+
+</body>
+</html>
